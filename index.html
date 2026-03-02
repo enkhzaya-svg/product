@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUSS.io | Digital Brain v12 (Detailed)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-glow: rgba(79, 70, 229, 0.4);
+            --bg-dark: #0f172a;
+        }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            scroll-behavior: smooth;
+            background-color: #f8fafc;
+        }
+        
+        .neural-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(79, 70, 229, 0.05) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .module-card {
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        
+        .module-card:hover {
+            transform: translateY(-12px);
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.2);
+        }
+
+        .module-card:hover .icon-box {
+            transform: scale(1.1) rotate(5deg);
+            background: #eef2ff;
+        }
+
+        .pulse-active {
+            animation: neural-pulse 2s infinite;
+        }
+
+        @keyframes neural-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+
+        .map-grid-line {
+            background-image: linear-gradient(rgba(99, 102, 241, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(99, 102, 241, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .map-node {
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .map-node::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, transparent, #6366f1, transparent);
+            z-index: -1;
+            border-radius: inherit;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .map-node:hover::before {
+            opacity: 1;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="selection:bg-indigo-100">
+    <div class="neural-bg"></div>
+
+    <header class="fixed top-0 w-full z-[100] glass-panel border-b border-slate-200/50">
+        <div class="max-w-[1400px] mx-auto px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-5">
+                <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white font-black shadow-xl rotate-3">T</div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tighter text-slate-800">TUSS.io <span class="text-indigo-600">v12</span></h1>
+                    <p class="text-[9px] font-bold uppercase tracking-[0.3em] text-indigo-400">Digital Brain Ecosystem</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <button onclick="toggleMap()" class="group relative px-6 py-2.5 bg-slate-900 text-white rounded-2xl text-xs font-bold overflow-hidden transition-all hover:pr-10">
+                    <span class="relative z-10">СИСТЕМ УЯЛДАА</span>
+                    <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-0 group-hover:opacity-100 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                <div class="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
+                <div class="hidden md:flex items-center space-x-3">
+                    <div class="text-right">
+                        <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">AI Status</p>
+                        <p class="text-[11px] font-black text-emerald-500">OPTIMIZED</p>
+                    </div>
+                    <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full pulse-active"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="pt-40 pb-32 transition-all duration-700">
+        <div class="max-w-[1400px] mx-auto px-8">
+            <div class="max-w-4xl mb-24">
+                <div class="inline-flex items-center space-x-3 mb-6">
+                    <span class="h-[1px] w-12 bg-indigo-600"></span>
+                    <span class="text-xs font-black uppercase tracking-[0.4em] text-indigo-600">Enterprise Solution</span>
+                </div>
+                <h2 class="text-6xl md:text-8xl font-black text-slate-900 tracking-tighter leading-[0.9] mb-8">
+                    Байгууллагын <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-500">Дижитал Тархи</span>
+                </h2>
+                <p class="text-slate-500 text-xl md:text-2xl font-medium leading-relaxed max-w-2xl">
+                    Уламжлалт менежментийг халж, дата болон AI-д суурилсан амьд экосистемийг бүтээнэ.
+                </p>
+            </div>
+
+            <div id="module-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+                <!-- Cards will be injected -->
+            </div>
+        </div>
+    </main>
+
+    <section id="map-section" class="hidden fixed inset-0 z-[110] bg-[#f8fafc] map-grid-line overflow-hidden">
+        <div class="absolute top-0 w-full p-8 flex justify-between items-center z-10">
+            <div>
+                <h2 class="text-3xl font-black text-slate-900 tracking-tighter">СИСТЕМ АРХИТЕКТУР</h2>
+                <p class="text-indigo-500 text-xs font-bold uppercase tracking-widest mt-1">Digital Brain Connectivity Map</p>
+            </div>
+            <button onclick="toggleMap()" class="w-14 h-14 bg-white rounded-3xl shadow-xl flex items-center justify-center text-2xl hover:bg-slate-50 transition-all border border-slate-100">✕</button>
+        </div>
+
+        <div class="h-full w-full overflow-auto p-20 custom-scrollbar">
+            <div class="min-w-[1200px] h-full relative flex flex-col items-center">
+                <div class="w-full flex justify-center space-x-12 mb-32 relative">
+                    <div class="absolute -bottom-16 left-1/2 -translate-x-1/2 text-[10px] font-black text-slate-300 uppercase tracking-[0.5em]">Input & Knowledge</div>
+                    <div onclick="openModal('compliance')" class="map-node bg-white p-6 rounded-[2rem] shadow-xl w-52 text-center border border-indigo-100 cursor-pointer">
+                        <div class="text-4xl mb-3">⚖️</div>
+                        <div class="font-extrabold text-sm uppercase">Комплаенс</div>
+                        <div class="text-[8px] text-indigo-500 mt-1 font-bold">AI GOVERNANCE</div>
+                    </div>
+                    <div onclick="openModal('docs')" class="map-node bg-white p-6 rounded-[2rem] shadow-xl w-52 text-center border border-indigo-100 cursor-pointer">
+                        <div class="text-4xl mb-3">📁</div>
+                        <div class="font-extrabold text-sm uppercase">Баримт Бичиг</div>
+                        <div class="text-[8px] text-indigo-500 mt-1 font-bold">KNOWLEDGE BASE</div>
+                    </div>
+                </div>
+
+                <div class="relative py-16">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-1 h-full bg-gradient-to-b from-indigo-100 via-indigo-500 to-indigo-100"></div>
+                        <div class="absolute w-[800px] h-[1px] bg-indigo-100 -z-10"></div>
+                    </div>
+                    <div class="flex items-center space-x-12">
+                         <div onclick="openModal('weekly')" class="map-node bg-white p-6 rounded-[2rem] shadow-xl w-52 text-center border border-indigo-100 cursor-pointer">
+                            <div class="text-4xl mb-3">📅</div>
+                            <div class="font-extrabold text-sm uppercase">Төлөвлөлт</div>
+                        </div>
+                        <div onclick="openModal('work')" class="map-node bg-indigo-600 text-white p-10 rounded-[3.5rem] shadow-[0_0_50px_rgba(79,70,229,0.3)] w-72 text-center cursor-pointer scale-110">
+                            <div class="text-6xl mb-4">📋</div>
+                            <div class="font-black text-2xl tracking-tighter">АЖИЛ</div>
+                            <p class="text-[10px] uppercase tracking-[0.3em] mt-3 opacity-70">Central Neural Node</p>
+                        </div>
+                        <div onclick="openModal('hr')" class="map-node bg-white p-6 rounded-[2rem] shadow-xl w-52 text-center border border-indigo-100 cursor-pointer">
+                            <div class="text-4xl mb-3">👥</div>
+                            <div class="font-extrabold text-sm uppercase">Хүний Нөөц</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full flex justify-center space-x-12 mt-32 relative">
+                    <div class="absolute -top-16 left-1/2 -translate-x-1/2 text-[10px] font-black text-slate-300 uppercase tracking-[0.5em]">Analytics & ROI</div>
+                    <div onclick="openModal('goals')" class="map-node bg-white p-6 rounded-[2rem] shadow-xl w-52 text-center border border-indigo-100 cursor-pointer">
+                        <div class="text-4xl mb-3">🎯</div>
+                        <div class="font-extrabold text-sm uppercase">Зорилго</div>
+                    </div>
+                    <div onclick="openModal('dashboard')" class="map-node bg-white p-6 rounded-[2rem] shadow-xl w-52 text-center border border-indigo-100 cursor-pointer">
+                        <div class="text-4xl mb-3">📊</div>
+                        <div class="font-extrabold text-sm uppercase">Дата Анализ</div>
+                    </div>
+                    <div onclick="openModal('diagnosis')" class="map-node bg-white p-6 rounded-[2rem] shadow-xl w-52 text-center border border-indigo-100 cursor-pointer">
+                        <div class="text-4xl mb-3">🩺</div>
+                        <div class="font-extrabold text-sm uppercase">Оношилгоо</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xl z-[200] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-5xl max-h-[92vh] rounded-[3rem] shadow-2xl overflow-hidden flex flex-col scale-90 opacity-0 transition-all duration-500">
+            <div class="p-10 flex items-center justify-between">
+                <div class="flex items-center space-x-6">
+                    <div id="m-icon-box" class="w-20 h-20 bg-slate-50 rounded-[2rem] flex items-center justify-center text-4xl shadow-inner border border-slate-100"></div>
+                    <div>
+                        <h2 id="m-name" class="text-4xl font-black text-slate-900 tracking-tighter"></h2>
+                        <div class="flex items-center space-x-3 mt-2">
+                            <span id="m-benefit" class="text-[10px] font-black text-indigo-600 uppercase tracking-widest bg-indigo-50 px-3 py-1.5 rounded-xl"></span>
+                            <span class="w-1.5 h-1.5 bg-slate-200 rounded-full"></span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Active Node</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="w-12 h-12 rounded-2xl hover:bg-slate-100 flex items-center justify-center transition-colors text-3xl font-light">✕</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto custom-scrollbar px-10 pb-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <div class="lg:col-span-7 space-y-10">
+                        <div>
+                            <div class="flex items-center space-x-2 mb-4">
+                                <div class="w-6 h-[2px] bg-indigo-600"></div>
+                                <h4 class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Алсын хараа</h4>
+                            </div>
+                            <p id="m-goal" class="text-slate-700 text-xl font-medium leading-relaxed"></p>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2 mb-6">
+                                <div class="w-6 h-[2px] bg-emerald-500"></div>
+                                <h4 class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Процессын үйлдлүүд</h4>
+                            </div>
+                            <div id="m-how" class="grid grid-cols-1 gap-4"></div>
+                        </div>
+                        <div class="p-8 bg-indigo-950 rounded-[2.5rem] text-white relative overflow-hidden group">
+                            <div class="relative z-10">
+                                <h4 class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-4">Expert Advice</h4>
+                                <p id="m-tip" class="text-xl font-medium leading-snug"></p>
+                            </div>
+                            <div class="absolute -right-10 -bottom-10 opacity-10 text-[10rem] font-black italic group-hover:scale-110 transition-transform">TUSS</div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 space-y-8">
+                        <div class="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-200 shadow-inner h-72">
+                            <canvas id="m-chart"></canvas>
+                        </div>
+                        <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm relative">
+                             <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">Тархины Холболтууд</h4>
+                             <div id="m-links" class="flex flex-wrap gap-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modules = [
+            {
+                id: 'profile',
+                name: 'Профайл',
+                benefit: 'Personal Command Center',
+                icon: '👤',
+                goal: 'Байгууллагын систем доторх ажилтны хувийн "Удирдлагын төв". Эндээс өөрийн бүх мэдэгдэл, гүйцэтгэж буй ажлууд, ирц, зорилгын ахиц болон бусад модулиудын чухал үзүүлэлтүүдийг нэг дороос хянана.',
+                how: [
+                    'Мэдэгдэлийн жагсаалт: Бодит цагийн мэдэгдлүүдийг хүлээн авах, шүүх.',
+                    'Pin Task: Өдрийн хамгийн чухал ажлыг "Pin" хийж нүдэн дээрээ байлгах.',
+                    'Attendance Sync: Өөрийн ирц болон цагийн балансыг графикоор харах.',
+                    'Kudos & Feedback: Хамт олноосоо ирсэн урамшуулал болон санал хүсэлтийг удирдах.',
+                    'Personal Goal Track: Хувийн зорилго болон KPI биелэлтийг хянах.'
+                ],
+                tip: 'Өглөө бүр "Pin Task" үйлдлээр өдрийн хамгийн чухал 1 ажлыг тодорхойлж хэвших нь бүтээмжийг 25%-иар өсгөдөг.',
+                links: ['hr', 'work', 'weekly'],
+                chartType: 'bar',
+                chartData: [8.5, 9, 8, 7.5, 8.2],
+                labels: ['Мон', 'Туэ', 'Вед', 'Туи', 'Фри'],
+                color: '#6366f1'
+            },
+            {
+                id: 'work',
+                name: 'Ажил',
+                benefit: 'BPM Engine',
+                icon: '📋',
+                goal: 'Бизнесийн үйл ажиллагааг системчлэх үндсэн мотор. Ажлыг зүгээр нэг бүртгэх бус, стандарт процесс болгон дизайн хийх, үе шат бүрт нь чанарын хяналт тавих, гүйцэтгэлийг бодит оноогоор (KPI) үнэлэх боломж олгоно.',
+                how: [
+                    'Process Design: Ажлын урсгалыг шат дамжлагаар нь визуал байдлаар угсрах.',
+                    'Task Lifecycle: Ажил үүсгэх, батлах, гүйцэтгэх, дуусгах процессийг удирдах.',
+                    'Scoring Logic: Ажил бүрт оноо өгч, гүйцэтгэлийг тоон утгаар хэмжих.',
+                    'Folder Hierarchy: Ажлуудыг хэлтэс, төсөл эсвэл хавтас дотор системтэй ангилах.',
+                    'Approval Matrix: Батлах эрх бүхий удирдлагуудыг шат бүрт нь оноох.'
+                ],
+                tip: 'Процесс угсрахдаа "Батлах" шатлалыг цөөрүүлж, "Мэдэгдэх" шатлалыг ашиглах нь ажлын хурдыг нэмэгдүүлдэг.',
+                links: ['goals', 'diagnosis', 'dashboard', 'profile'],
+                chartType: 'line',
+                chartData: [45, 68, 72, 90, 85, 92],
+                labels: ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'],
+                color: '#4f46e5'
+            },
+            {
+                id: 'compliance',
+                name: 'Комплаенс',
+                benefit: 'AI-Risk Governance',
+                icon: '⚖️',
+                goal: 'Хиймэл оюун ухаанд суурилсан эрсдэлийн болон нийцлийн удирдлагын цогц шийдөл. Байгууллагын үйл ажиллагааг хууль тогтоомж, олон улсын стандарт болон дотоод дүрэм журамтай нийцүүлж, гарч болох эрсдэлээс урьдчилан сэргийлнэ.',
+                how: [
+                    'Risk Assessment: Байгууллагын эрсдэлийг ангилан тодорхойлж, үнэлэх.',
+                    'Gap Analysis: Одоогийн байдал ба стандартын хоорондох зөрүүг тогтоох.',
+                    'AI Document Generator: Журам, заавар, төлөвлөгөөг AI тусламжтай автоматаар боловсруулах.',
+                    'Compliance Check: Гүйцэтгэж буй ажлууд стандартад нийцэж буйг хянах.',
+                    'Human Rights Audit: Хөдөлмөрийн харилцаа болон хүний эрхийн нийцлийн шинжилгээ.'
+                ],
+                tip: 'AI-аар боловсруулсан баримт бичгийг 6 сар тутамд "Зөрүүний шинжилгээ"-ээр оруулж шинэчлэх нь хуулийн эрсдэлийг 90% бууруулна.',
+                links: ['docs', 'diagnosis', 'work'],
+                chartType: 'radar',
+                chartData: [95, 80, 90, 85, 88, 92],
+                labels: ['Эрсдэл', 'Зөрүү', 'Баримт', 'Чанар', 'Эрх', 'AI'],
+                color: '#8b5cf6'
+            },
+            {
+                id: 'goals',
+                name: 'Зорилго',
+                benefit: 'Strategic Alignment',
+                icon: '🎯',
+                goal: 'Байгууллагын алсын харааг өдөр тутмын ажилтай холбох гүүр. Стратегийн зорилтуудыг тодорхойлж, тэдгээрийг ажлын гүйцэтгэлийн оноотой (KPI) шууд уялдуулан автоматжуулна.',
+                how: [
+                    'Strategic Objectives: Байгууллагын урт болон дунд хугацааны зорилтыг тогтоох.',
+                    'KPI Mapping: Зорилтыг тодорхой ажлууд болон тэдгээрийн оноотой холбох.',
+                    'Auto-Progress: Ажлууд хийгдэх бүрт зорилгын ахиц автоматаар шинэчлэгдэх.',
+                    'Goal Hierarchy: Байгууллага, нэгж, ажилтан гэсэн 3 түвшний зорилгын мод үүсгэх.',
+                    'Visual Analytics: Зорилгын биелэлтийг бодит цагийн горимд хянах.'
+                ],
+                tip: 'Зорилгыг "Ажил" модультай холбож автоматжуулснаар гараар тайлан шинэчлэх цагийг 100% хэмнэж, алдааг 0 болгоно.',
+                links: ['work', 'dashboard'],
+                chartType: 'doughnut',
+                chartData: [82, 18],
+                labels: ['Биелэлт', 'Үлдэгдэл'],
+                color: '#f59e0b'
+            },
+            {
+                id: 'diagnosis',
+                name: 'Оношилгоо',
+                benefit: 'Systemic Health Check',
+                icon: '🩺',
+                goal: 'Байгууллагын үйл ажиллагаанд гарч буй гацаа, асуудлын суурь шалтгааныг оношлох систем. Ажил яагаад амжилтгүй болсныг "Ур чадварын дутагдал, Системийн доголдол, Зөрчил" гэсэн үндсэн 3 хүчин зүйлээр шинжилнэ.',
+                how: [
+                    'Root Cause Analysis: Амжилтгүй болсон ажлын суурь шалтгааныг тодорхойлох.',
+                    'Process Audit: Аль шат дамжлага дээр ажил гацаж буйг илрүүлэх.',
+                    'Management Diagnosis: Удирдлагын шийдвэр гаргалтын үр нөлөөг оношлох.',
+                    'Improvement Plan: Оношилгооны үр дүнд суурилан системийн сайжруулалт хийх.',
+                    'Surveys & Feedback: Ажилтнуудын сэтгэл ханамж, орчны судалгааг нэгтгэх.'
+                ],
+                tip: 'Алдаа гарах бүрт оношилгоо хийж хэвшвэл байгууллагын "Мэдлэгийн сан" баяжиж, дахин алдаа гарах магадлал 70% буурдаг.',
+                links: ['work', 'compliance'],
+                chartType: 'polarArea',
+                chartData: [35, 40, 25],
+                labels: ['Ур чадвар', 'Систем', 'Зөрчил'],
+                color: '#ef4444'
+            },
+            {
+                id: 'hr',
+                name: 'Хүний нөөц',
+                benefit: 'Self-Service HR',
+                icon: '👥',
+                goal: 'Ажилтны өөрөө өөрийгөө удирдах боломжийг олгосон HR шийдэл. Ирц бүртгэл, GPS байршил тогтоох, чөлөө болон амралтын хүсэлт зэрэг бичиг цаасны ажлыг бүрэн дижитал хэлбэрт шилжүүлнэ.',
+                how: [
+                    'GPS Attendance: Ажлын байршил (GPS) зааж ирц илгээх.',
+                    'Leave Management: Ээлжийн амралт, чөлөөний хүсэлт гаргах, хянах.',
+                    'Time Balance: Ажилласан цаг, илүү цаг болон хоцролтыг хянах.',
+                    'Request Flow: Чөлөөний хүсэлтийг удирдлагаар батлуулах автомат урсгал.'
+                ],
+                tip: 'GPS ирц ашигласнаар алсын зайнаас ажиллаж буй ажилтнуудтай "Итгэлцэл" дээр суурилсан харилцааг хялбар тогтоох боломжтой.',
+                links: ['profile', 'work'],
+                chartType: 'bar',
+                chartData: [98, 92, 95, 100, 96],
+                labels: ['Да', 'Мя', 'Лх', 'Пү', 'Ба'],
+                color: '#10b981'
+            },
+            {
+                id: 'docs',
+                name: 'Бичиг баримт',
+                benefit: 'Knowledge Base',
+                icon: '📁',
+                goal: 'Байгууллагын бүх мэдээлэл, баримт бичгийг төвлөрүүлэн хадгалах "Мэдлэгийн сан". Файл алдагдах эрсдэлээс сэргийлж, хэрэгтэй баримтаа секундэд олох хайлтын системээр хангана.',
+                how: [
+                    'Version Control: Баримтын өмнөх хувилбаруудыг хадгалах, сэргээх.',
+                    'Access Control: Баримт бүр дээр харах, засах, устгах эрхийг нарийн тохируулах.',
+                    'Folder Sync: Файлуудыг системтэйгээр ангилан хадгалах.',
+                    'Search Optimization: Түлхүүр үг болон "Tag"-аар баримтыг хурдан хайх.',
+                    'Collaboration: Олон ажилтан нэг баримт дээр зэрэг ажиллах боломж.'
+                ],
+                tip: 'Баримт болгонд "Tag" (Таг) нэмж хэвшвэл хайлт хийхэд 3 дахин хурдан бөгөөд "Мэдлэг" алдагдахгүй үлдэнэ.',
+                links: ['compliance', 'market'],
+                chartType: 'pie',
+                chartData: [45, 25, 30],
+                labels: ['Журам', 'Заавар', 'Тайлан'],
+                color: '#64748b'
+            },
+            {
+                id: 'dashboard',
+                name: 'Хянах самбар',
+                benefit: 'BI & Analytics',
+                icon: '📊',
+                goal: 'Бүх модулиас цугларсан датаг визуал хэлбэрт шилжүүлж, бизнесийн бодит дүр зургийг харуулах шинжилгээний хэсэг. Баримт нотолгоонд суурилсан удирдлагын шийдвэр гаргалтыг дэмжинэ.',
+                how: [
+                    'KPI Dashboards: Борлуулалт, гүйцэтгэл, ирцийн үзүүлэлтийг графикаар хянах.',
+                    'Custom Filters: Хугацаа, хэлтэс, ажилтнаар датаг шүүж шинжлэх.',
+                    'Automated Reports: Тайланг автоматаар бэлтгэж, удирдлагад илгээх.',
+                    'Trend Analysis: Өнгөрсөн үеийн дата дээр суурилсан хандлагыг тодорхойлох.',
+                    'Performance Score: Баг болон ажилтнуудын үр ашгийг харьцуулан харах.'
+                ],
+                tip: 'Зорилтот түвшин болон бодит гүйцэтгэлийн "Зөрүү" (Gap) бол удирдлагын хувьд анхаарах ёстой хамгийн том сэжим юм.',
+                links: ['work', 'goals', 'hr'],
+                chartType: 'bar',
+                chartData: [85, 92, 78, 95, 88],
+                labels: ['Sales', 'IT', 'Admin', 'Fin', 'Ops'],
+                color: '#4f46e5'
+            },
+            {
+                id: 'weekly',
+                name: 'Долоо хоног',
+                benefit: 'Team Synchronization',
+                icon: '📅',
+                goal: 'Байгууллагын бүх түвшний үйл ажиллагааг нэгтгэн төлөвлөх, тайлагнах модуль. 7 хоногийн төлөвлөгөө ба гүйцэтгэлийн уялдааг хангаж, багийн харилцааг ил тод болгоно.',
+                how: [
+                    'Weekly Plan: Тухайн 7 хоногт хийх ажлуудаа цаг тутамд хуваарилж төлөвлөх.',
+                    'Execution Report: Өдөр тутмын хийсэн ажлын тайлангаа (Progress) илгээх.',
+                    'Manager Approval: Удирдлага ажилтнуудын гүйцэтгэлийг хянаж, батлах.',
+                    'Resource View: Багийн гишүүдийн ачааллыг 7 хоногоор нэгтгэн харах.',
+                    'Team Sync: Долоо хоногийн дундуур төлөвлөгөөгөө шинэчлэх, засах.'
+                ],
+                tip: 'Даваа гарагийн өглөө 10 минут төлөвлөлтөд зарцуулах нь тухайн 7 хоногийн ажлын "гацаа"-г 40% бууруулдаг.',
+                links: ['profile', 'work'],
+                chartType: 'line',
+                chartData: [3.8, 4.2, 4.5, 4.8, 5],
+                labels: ['W1', 'W2', 'W3', 'W4', 'W5'],
+                color: '#0ea5e9'
+            },
+            {
+                id: 'market',
+                name: 'Маркет',
+                benefit: 'Best Practice Solutions',
+                icon: '🛒',
+                goal: 'Бэлэн системийн шийдэл, процессын загварууд болон туршлага солилцох зах зээл. Байгууллагын дижитал шилжилтийг 5 дахин хурдасгах туршсан загваруудыг эндээс сонгож нутагшуулна.',
+                how: [
+                    'Template Selection: Байгууллагын онцлогт тохирсон процессын загвар сонгох.',
+                    'Import & Install: Бэлэн шийдлийг өөрийн системд нэг товчоор суулгах.',
+                    'Customization: Темплэйтүүдийг өөрийн дүрэм журамд нийцүүлэн засах.',
+                    'Knowledge Sharing: Өөрсдийн амжилттай процессыг бусдад санал болгох.',
+                    'Ecosystem Browse: Бусад байгууллагуудын ашиглаж буй шилдэг шийдлүүдийг харах.'
+                ],
+                tip: '"Дугуйг шинээр зохиох хэрэггүй". Бусдын туршсан бэлэн темплэйт ашиглах нь менежментийн соёлыг олон улсын стандартад богино хугацаанд хүргэнэ.',
+                links: ['docs', 'work'],
+                chartType: 'bar',
+                chartData: [20, 45, 35, 60],
+                labels: ['HR', 'Sales', 'Ops', 'Proc'],
+                color: '#ec4899'
+            }
+        ];
+
+        let activeChart = null;
+
+        function renderGrid() {
+            const grid = document.getElementById('module-grid');
+            modules.forEach(m => {
+                const card = document.createElement('div');
+                card.className = `module-card glass-panel p-10 rounded-[3rem] cursor-pointer group flex flex-col items-center text-center space-y-6 ${m.id === 'work' ? 'border-indigo-500 ring-4 ring-indigo-50 shadow-2xl' : ''}`;
+                card.onclick = () => openModal(m.id);
+                card.innerHTML = `
+                    <div class="icon-box w-24 h-24 bg-slate-50 rounded-[2.2rem] flex items-center justify-center text-5xl shadow-inner transition-all duration-500 group-hover:shadow-indigo-100">${m.icon}</div>
+                    <div>
+                        <h3 class="font-black text-2xl text-slate-800 group-hover:text-indigo-600 transition-colors tracking-tighter">${m.name}</h3>
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-3 group-hover:text-indigo-400">${m.benefit}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleMap() {
+            const mapSection = document.getElementById('map-section');
+            const mainContent = document.getElementById('main-content');
+            if (mapSection.classList.contains('hidden')) {
+                mapSection.classList.remove('hidden');
+                mainContent.classList.add('opacity-0', 'scale-90', 'blur-xl');
+                document.body.style.overflow = 'hidden';
+            } else {
+                mapSection.classList.add('hidden');
+                mainContent.classList.remove('opacity-0', 'scale-90', 'blur-xl');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function openModal(id) {
+            const m = modules.find(x => x.id === id);
+            if (!m) return;
+
+            document.getElementById('m-icon-box').innerText = m.icon;
+            document.getElementById('m-name').innerText = m.name;
+            document.getElementById('m-benefit').innerText = m.benefit;
+            document.getElementById('m-goal').innerText = m.goal;
+            document.getElementById('m-tip').innerText = m.tip;
+
+            document.getElementById('m-how').innerHTML = m.how.map(step => `
+                <div class="flex items-start space-x-4 bg-slate-50/80 p-5 rounded-3xl border border-slate-100 hover:bg-white hover:border-indigo-200 transition-all">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-black text-xs shrink-0">✓</div>
+                    <span class="text-slate-600 text-sm font-semibold mt-1">${step}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('m-links').innerHTML = m.links.map(linkId => {
+                const linked = modules.find(x => x.id === linkId);
+                return `
+                    <div class="flex items-center space-x-3 px-4 py-2 bg-indigo-50 rounded-2xl text-[11px] font-black text-indigo-700 border border-indigo-100">
+                        <span>${linked.icon}</span>
+                        <span>${linked.name}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const overlay = document.getElementById('modal-overlay');
+            const modal = overlay.firstElementChild;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            
+            setTimeout(() => {
+                modal.classList.remove('scale-90', 'opacity-0');
+                modal.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            
+            initChart(m);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            const modal = overlay.firstElementChild;
+            modal.classList.add('scale-90', 'opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                if (activeChart) activeChart.destroy();
+            }, 400);
+        }
+
+        function initChart(m) {
+            const ctx = document.getElementById('m-chart').getContext('2d');
+            activeChart = new Chart(ctx, {
+                type: m.chartType,
+                data: {
+                    labels: m.labels,
+                    datasets: [{
+                        data: m.chartData,
+                        backgroundColor: m.color + '44',
+                        borderColor: m.color,
+                        borderWidth: 4,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: m.color,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: (m.chartType === 'bar' || m.chartType === 'line') ? {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { weight: 'bold' } } },
+                        x: { grid: { display: false }, ticks: { font: { weight: 'bold' } } }
+                    } : {}
+                }
+            });
+        }
+
+        window.onload = renderGrid;
+    </script>
+</body>
+</html>
